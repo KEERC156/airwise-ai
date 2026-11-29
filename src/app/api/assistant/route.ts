@@ -68,8 +68,11 @@ async function readBoundedJson(
 }
 
 function isRateLimited(request: Request): boolean {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const key = forwarded?.split(",")[0]?.trim() || "unknown";
+  const key =
+    request.headers.get("cf-connecting-ip")?.trim() ||
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "anonymous";
   const now = Date.now();
   for (const [storedKey, entry] of rateLimitWindow) {
     if (entry.resetAt <= now) rateLimitWindow.delete(storedKey);
@@ -206,6 +209,16 @@ async function fetchGemini(
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return Response.json({ error: "This request origin is not allowed." }, { status: 403 });
+      }
+    } catch {
+      return Response.json({ error: "This request origin is not allowed." }, { status: 403 });
+    }
+  }
   const contentLength = request.headers.get("content-length");
   if (contentLength && Number(contentLength) > MAX_REQUEST_BYTES) {
     return Response.json({ error: "Request is too large." }, { status: 413 });

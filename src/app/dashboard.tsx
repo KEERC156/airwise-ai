@@ -22,7 +22,6 @@ import {
   Heart,
   Leaf,
   MapPin,
-  Search,
   Send,
   ShieldCheck,
   Sparkles,
@@ -33,6 +32,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { z } from "zod";
+import { airDataSchema, type AirData } from "@/lib/air-quality-data";
 import {
   calculateEmissions,
   classifyAqi,
@@ -49,9 +49,7 @@ import {
   type HouseholdProfile,
 } from "@/lib/planner";
 import SmartDayPlanner from "@/components/smart-day-planner";
-import AqiForecastChart from "@/components/aqi-forecast-chart";
-import PollutantDashboard from "@/components/pollutant-dashboard";
-import CommunityAdvisory from "@/components/community-advisory";
+import AirQualitySection from "@/components/air-quality-section";
 import IndoorAirAdvisor from "@/components/indoor-air-advisor";
 import ImpactPassport from "@/components/impact-passport";
 import {
@@ -66,35 +64,7 @@ import {
 } from "@/lib/persistence";
 import { buildTransportChartSeries } from "@/lib/visualization-data";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
-
-const airDataSchema = z.object({
-  location: z.object({
-    name: z.string(),
-    region: z.string().nullable(),
-    country: z.string().nullable(),
-    latitude: z.number(),
-    longitude: z.number(),
-    timezone: z.string().nullable(),
-  }),
-  current: z.object({
-    time: z.string(),
-    aqi: z.number().nullable(),
-    pm25: z.number().nullable(),
-    pm10: z.number().nullable(),
-    co: z.number().nullable().optional(),
-    no2: z.number().nullable(),
-    so2: z.number().nullable().optional(),
-    o3: z.number().nullable(),
-  }),
-  hourly: z.array(
-    z.object({
-      time: z.string(),
-      aqi: z.number().nullable(),
-      pm25: z.number().nullable(),
-    }),
-  ),
-  source: z.string(),
-});
+import { formatNumber } from "@/lib/format-number";
 
 const assistantResponseSchema = z.object({
   answer: z.string().optional(),
@@ -102,7 +72,6 @@ const assistantResponseSchema = z.object({
 });
 
 const distanceSchema = z.coerce.number().positive().max(500);
-type AirData = z.infer<typeof airDataSchema>;
 type ChatMessage = { role: "user" | "assistant"; text: string };
 
 const defaultSnapshot: LocalSnapshot = {
@@ -117,12 +86,6 @@ const quickQuestions = [
   "How can I make my commute cleaner?",
   "What can I do about indoor air?",
 ];
-
-function formatNumber(value: number | null, digits = 1): string {
-  return value === null
-    ? "—"
-    : new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(value);
-}
 
 function displayError(error: unknown): string {
   const genericMessage = "Something went wrong. Please try again.";
@@ -489,103 +452,16 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="section-block" id="air">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">THE AIR AROUND YOU</div>
-              <h2>Today, at a glance</h2>
-              <p>Real-time readings to help you make a more informed day.</p>
-            </div>
-            <div className={`live-badge ${isLoadingAir ? "is-loading" : airError ? "is-error" : airIsStale ? "is-stale" : ""}`}>
-              <span className="live-dot" /> {isLoadingAir ? "Updating" : airError ? "Live data unavailable" : airIsStale ? "Stale · recheck source" : "Live · Open-Meteo"}
-            </div>
-          </div>
-
-          <div className="air-toolbar">
-            <div className="location-label">
-              <MapPin size={16} />
-              {air
-                ? `${air.location.name}${air.location.region ? `, ${air.location.region}` : ""}${air.location.country ? `, ${air.location.country}` : ""}`
-                : "Find your city"}
-            </div>
-            <form
-              className="city-search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (cityInput.trim()) void loadAirQuality(cityInput.trim());
-              }}
-            >
-              <label className="sr-only" htmlFor="city-search">Search a city</label>
-              <Search size={16} aria-hidden="true" />
-              <input
-                id="city-search"
-                maxLength={100}
-                onChange={(event) => setCityInput(event.target.value)}
-                placeholder="Search any city"
-                value={cityInput}
-              />
-              <button type="submit" disabled={isLoadingAir} aria-label="Search city">
-                {isLoadingAir ? <span className="mini-spinner" /> : <ArrowRight size={16} />}
-              </button>
-            </form>
-          </div>
-
-          {airError && (
-            <div className="inline-alert" role="alert">
-              <CircleAlert size={17} /> <span>{airError}</span>
-              <button type="button" onClick={() => void loadAirQuality(cityInput)}>Retry</button>
-            </div>
-          )}
-
-          <div className="air-grid">
-            <article className={`aqi-card level-${aqiLevel}`}>
-              <div className="aqi-card-top">
-                <span className="card-kicker"><Activity size={15} /> US AIR QUALITY INDEX</span>
-                <span className="aqi-icon"><Wind size={19} /></span>
-              </div>
-              <div className="aqi-value">{isLoadingAir && !air ? <span className="value-skeleton" /> : formatNumber(aqi, 0)}</div>
-              <div className="aqi-label">{getAqiLabel(aqiLevel)}</div>
-              <div className="aqi-scale"><span>Good</span><span>Moderate</span><span>High</span></div>
-              <div className="aqi-meter"><span style={{ width: aqi === null ? "0%" : `${Math.min(100, Math.max(4, (aqi / 300) * 100))}%` }} /></div>
-              <div className="aqi-note">
-                {aqi === null ? "Waiting for a verified live reading" : airIsStale ? "Observation may be outdated; recheck official local alerts" : aqi <= 50 ? "A good moment to enjoy the outdoors" : aqi <= 100 ? "Most people can continue usual activities" : "Check the guidance below before outdoor activity"}
-              </div>
-            </article>
-
-            <AqiForecastChart
-              hourly={air?.hourly ?? []}
-              currentTime={air?.current.time ?? null}
-              timeZone={air?.location.timezone ?? null}
-              source={air?.source ?? "Open-Meteo Air Quality API"}
-              stale={airIsStale}
-              loading={isLoadingAir}
-              error={airError}
-              reducedMotion={reducedMotion}
-              title="Air quality trend · next 24 hours"
-            />
-          </div>
-
-          <PollutantDashboard values={{
-            pm25: air?.current.pm25 ?? null,
-            pm10: air?.current.pm10 ?? null,
-            co: air?.current.co ?? null,
-            no2: air?.current.no2 ?? null,
-            so2: air?.current.so2 ?? null,
-            o3: air?.current.o3 ?? null,
-          }} />
-          <div className="data-footnote" role="status" aria-live="polite">
-            <ShieldCheck size={14} />
-            <span>{air ? `Open-Meteo model · source time ${air.current.time} (${air.location.timezone ?? "city timezone unavailable"})${airIsStale ? " · stale data" : " · current data"}. Modeled estimate, not a local sensor; AQI is the US scale.` : "Pollutant readings and timestamps appear when a live source responds."}</span>
-            <span>Indicative information, not medical advice.</span>
-          </div>
-          <CommunityAdvisory
-            city={air?.location.name ?? cityInput}
-            aqi={air?.current.aqi ?? null}
-            timestamp={air?.current.time ?? null}
-            source={air?.source ?? "Open-Meteo (reading unavailable)"}
-            stale={airIsStale}
-          />
-        </section>
+        <AirQualitySection
+          air={air}
+          cityInput={cityInput}
+          isLoadingAir={isLoadingAir}
+          airError={airError}
+          airIsStale={airIsStale}
+          reducedMotion={reducedMotion}
+          onCityInputChange={setCityInput}
+          onSearch={(city) => void loadAirQuality(city)}
+        />
 
         <SmartDayPlanner
           city={air?.location.name ?? cityInput}

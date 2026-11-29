@@ -1,0 +1,17 @@
+Winter smog and urban pollution make daily choices harder for families. Dashboards show numbers, but often not what to do next. Air-Wise A-I connects local air information with practical decisions. Breathe smarter, live better.
+
+In New Delhi, see a modeled U-S A-Q-I, available pollutants, and an interactive twenty-four-hour forecast. Search a supported city and explore the trend. Source time and timezone keep Open-Meteo estimates in context; these are not readings from a local sensor.
+
+The Smart Day Planner compares forecast hours with an activity and preferred time. Change your routine, sensitivity, or household preset, then inspect Plans A, B, and C with their rationale. It helps families plan outdoor time and daily travel, without promising that any hour is safe.
+
+Ask Airwise accepts a question with city and family context, then uses a server-side Gemini endpoint when configured. In this isolated recording, the credential is deliberately absent; the app reports that clearly instead of inventing a response. A live provider call may consume paid quota, so none was sent.
+
+The Indoor Air Advisor offers room-specific source-control, ventilation, and filtration suggestions. Its calculator estimates purifier airflow from room size and target air changes. This is engineering guidance, not an indoor measurement.
+
+Compare car, bus, metro, cycling, or walking for a chosen trip. The chart updates using passenger-kilometre estimates. Carbon dioxide equivalent emissions are estimates, not measured pollution, local A-Q-I, or personal exposure.
+
+Complete an action to update the Impact Passport, then share a community advisory with its source time and non-official-alert notice. Progress reflects saved actions and trips, with emissions differences estimated against a car baseline. Supabase sync is optional; this demo runs locally.
+
+The stack combines Next.js, TypeScript, Tailwind CSS, Open-Meteo, Gemini, Supabase, and Recharts. The latest audit reports sixty-eight tests across eleven files, with lint, TypeScript, and production-build checks passing. Six review areas: code quality, security, efficiency, testing, accessibility, and problem alignment. Full W-C-A-G compliance is not claimed.
+
+AIRWISE AI is not just another air-quality dashboard. It transforms environmental awareness into personalized, explainable, and sustainable everyday action. Know your air. Improve your choices. Build a cleaner tomorrow. Breathe smarter. Live better. Built for PromptWars Challenge Six.

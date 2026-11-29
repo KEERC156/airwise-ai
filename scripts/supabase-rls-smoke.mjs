@@ -49,6 +49,19 @@ const report = (name, passed, detail) => {
   tests.push({ name, status: passed ? "PASS" : "FAIL", detail });
 };
 
+const wait = (milliseconds) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function signInAnonymouslyWithRetry(client) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const result = await client.auth.signInAnonymously();
+    if (!result.error) return result;
+    if (result.error.status !== 429 || attempt === 3) return result;
+    await wait(attempt * 1500);
+  }
+  throw new Error("Anonymous sign-in retry loop exited unexpectedly.");
+}
+
 const errorSummary = (error) =>
   JSON.stringify({
     code: error?.code ?? null,
@@ -113,10 +126,11 @@ async function checkCrossUserTable(client, table, column, value, ownInsert) {
 }
 
 async function run() {
-  const [authA, authB] = await Promise.all([
-    userAClient.auth.signInAnonymously(),
-    userBClient.auth.signInAnonymously(),
-  ]);
+  const authA = await signInAnonymouslyWithRetry(userAClient);
+  if (!authA.error) {
+    await wait(10_000);
+  }
+  const authB = await signInAnonymouslyWithRetry(userBClient);
   if (authA.error || authB.error) {
     report(
       "Separate anonymous sign-ins",

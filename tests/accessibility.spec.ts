@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("major application sections have no serious or critical axe violations", async ({ page }) => {
+test("major application sections have no axe violations", async ({ page }) => {
   test.setTimeout(60_000);
   await page.route("**/api/air-quality?*", async (route) => {
     await route.fulfill({
@@ -39,10 +39,7 @@ test("major application sections have no serious or critical axe violations", as
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
-  const serious = results.violations.filter((violation) =>
-    violation.impact === "serious" || violation.impact === "critical",
-  );
-  expect(serious, JSON.stringify(serious.map((violation) => ({
+  expect(results.violations, JSON.stringify(results.violations.map((violation) => ({
     id: violation.id,
     impact: violation.impact,
     nodes: violation.nodes.map((node) => node.target),

@@ -1,5 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 
+function cityLocalTimestamp(timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(Date.now() - 5 * 60_000));
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")}T${value("hour")}:${value("minute")}`;
+}
+
 const newDelhi = {
   location: {
     name: "New Delhi",
@@ -10,7 +24,7 @@ const newDelhi = {
     timezone: "Asia/Kolkata",
   },
   current: {
-    time: "2026-11-25T12:00",
+    time: cityLocalTimestamp("Asia/Kolkata"),
     aqi: 155,
     pm25: 89.2,
     pm10: 90.3,
@@ -42,7 +56,7 @@ async function mockExternalApis(page: Page) {
               longitude: 139.6503,
               timezone: "Asia/Tokyo",
             },
-            current: { ...newDelhi.current, time: "2026-11-25T15:30", aqi: 64, pm25: 4.3 },
+            current: { ...newDelhi.current, time: cityLocalTimestamp("Asia/Tokyo"), aqi: 64, pm25: 4.3 },
           }
         : newDelhi,
     });
@@ -94,4 +108,44 @@ test("no horizontal overflow and chart text alternative are present", async ({ p
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   await expect(page.getByText("Air quality trend · next 24 hours", { exact: true })).toBeVisible();
+});
+
+test("keyboard navigation shows visible focus on primary links", async ({ page }) => {
+  await page.keyboard.press("Tab");
+  const pauseControl = page.getByRole("button", { name: "Pause background motion" });
+  await expect(pauseControl).toBeFocused();
+  await expect.poll(() =>
+    pauseControl.evaluate((element) => getComputedStyle(element).outlineStyle),
+  ).toBe("solid");
+
+  await page.keyboard.press("Tab");
+  const homeLink = page.getByRole("link", { name: "Airwise AI home" });
+  await expect(homeLink).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Air quality" })).toBeFocused();
+});
+
+test("mobile primary controls meet 44-pixel touch targets", async ({ page }) => {
+  if ((page.viewportSize()?.width ?? 0) > 620) test.skip();
+  await expect(page.locator(".check-button").first()).toBeVisible();
+
+  const targetSizes = await page.locator(
+    ".nav-links a, .fluid-particles-control, .city-search button, .chat-compose button, .check-button, .suggested-questions button",
+  ).evaluateAll((elements) =>
+    elements.map((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return {
+        label: element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "",
+        className: element.getAttribute("class") ?? "",
+        width,
+        height,
+      };
+    }),
+  );
+  expect(targetSizes.length).toBeGreaterThan(0);
+  for (const { label, className, width, height } of targetSizes) {
+    expect(width, `${className} (${label})`).toBeGreaterThanOrEqual(44);
+    expect(height, `${className} (${label})`).toBeGreaterThanOrEqual(44);
+  }
 });

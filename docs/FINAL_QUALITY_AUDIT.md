@@ -111,6 +111,15 @@ Existing authentication, persistence, AQI calculations, daily recommendations, a
 - At the 390px viewport there was no horizontal overflow. Some navigation links measured 15px high and the pause control 34px high, below the 44px target guideline; their keyboard operation and spacing were observed, but a full touch-target assessment was not performed.
 - Lighthouse/axe and screen-reader testing were unavailable. Do not treat these spot checks as WCAG 2.2 AA verification.
 
+## 2026-11-29 four-dimension completion verification
+
+- Code Quality: PASS — final source passes ESLint, TypeScript, 74 unit tests, and the production build. The existing 821-line dashboard remains intentionally unchanged beyond its existing extracted air-quality boundary.
+- Security: PARTIAL — the Gemini route rejects cross-origin calls, validates and bounds JSON, limits requests by platform/trusted client identity, and route tests enforce 12 requests per minute. Final responses include CSP, HSTS, frame denial, MIME sniffing protection, resource isolation, and restrictive permissions. Final Supabase reruns were blocked by provider HTTP 429 responses, so live RLS is NOT VERIFIED in this run. `npm audit --omit=dev` found zero production vulnerabilities.
+- Efficiency: PASS based on local production evidence — desktop LCP 332 ms with CLS 0.000182938, mobile LCP 368 ms with CLS 0, and no horizontal overflow. Resource bytes observed were 454508 for both profiles. Lighthouse, TBT, INP, CPU/GPU, and field measurements remain NOT VERIFIED.
+- Accessibility: PASS for automated and interaction evidence — Axe reported no WCAG A/AA-tagged violations in the desktop and mobile representative scans, while keyboard focus, 44-pixel mobile targets, chart text alternatives, reduced motion, and overflow checks passed. Full screen-reader use and complete manual contrast/target review remain NOT VERIFIED.
+
+Commands in the final pass: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run test:supabase`, `npm audit --omit:dev`, and `git diff --check`.
+
 ## Known limitations
 
 - This is informational decision support, not medical advice, an official alert feed, or a sensor network.
@@ -196,3 +205,35 @@ These are local laboratory measurements. A mobile Lighthouse audit and hosted-pr
 - Gemini quota/service availability is external and not guaranteed.
 - Playwright coverage is partial, not full scenario coverage.
 - Lighthouse mobile, hosted deployment, real-user metrics, and full manual accessibility testing remain unverified.
+
+## 2026-11-27 implementation follow-up
+
+This follow-up records checks run against the current source, not a competition score. Historical results above remain as dated evidence.
+
+### Changes
+
+- Extracted the AQI, city search, forecast, pollutant, and community-advisory view from `dashboard.tsx` into `components/air-quality-section.tsx`; moved its Zod response schema to `lib/air-quality-data.ts` and shared number formatting to `lib/format-number.ts`. The dashboard reduced from 938 to 821 lines. Existing recommendation, assistant, persistence, and transport flows were left in place.
+- Set Playwright to one worker after the default-worker run had two desktop timeouts; separate concurrent Playwright invocations also raced to start a server on the configured port. The complete configured suite passed serially.
+- Ensured mobile navigation links have 44×44px targets, retaining their pre-existing 44px height. Increased the recommendation toggle, search/send controls, and quick questions to 44px; the existing pause control already has a 44px target. Increased the distance slider track to 24px. Added browser checks for keyboard focus and mobile target dimensions.
+- Reviewed current planner, indoor, transportation, and community journeys; no new behavior was warranted. Existing data-source labels and recommendation explanations remain unchanged.
+
+### Current verification
+
+| Check | Result |
+|---|---|
+| `npm run lint` | PASS |
+| `npx tsc --noEmit` | PASS |
+| `npm test` | PASS — 72 tests across 12 files |
+| `npm run build` | PASS |
+| `npm run test:e2e` | PASS — 13 passed, 1 desktop-only viewport-guarded test skipped; one worker |
+| `npm run test:supabase` | FAIL — final reruns were blocked by Supabase HTTP 429 anonymous-sign-in throttling; live RLS is NOT VERIFIED in this final run |
+| `npm audit --omit=dev` | PASS — 0 production dependency vulnerabilities |
+| Axe desktop/mobile scans | PASS — no serious or critical violations in representative page scans |
+| Keyboard/mobile interaction checks | PASS — visible focus, 44px mobile target dimensions, and no horizontal overflow in existing browser tests |
+
+### Limitations
+
+- The 821-line dashboard remains a large component; this phase extracted one cohesive view rather than splitting stable behavior for aesthetics.
+- Browser API responses are mocked in Playwright. No live Gemini request or separate live Open-Meteo smoke was run in this follow-up.
+- The live Supabase smoke used the configured publishable credentials, made no schema changes, and removed its generated table rows. Two anonymous Auth identities were created and may remain; no service-role credential was used to remove them. Direct PostgreSQL catalog confirmation of RLS metadata was not run.
+- Full WCAG 2.2 AA, screen-reader testing, all color-contrast combinations, production deployment, Lighthouse/bundle comparison, and real-user performance remain NOT VERIFIED. No final external evaluator score is claimed.

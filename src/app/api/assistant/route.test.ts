@@ -14,6 +14,48 @@ afterEach(() => {
 });
 
 describe("Gemini assistant route", () => {
+  it("rejects requests from untrusted origins", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/assistant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://malicious.example",
+        },
+        body: "{}",
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+
+  it("rate limits repeated requests for a trusted client identity", async () => {
+    const makeRequest = () =>
+      new Request("http://localhost/api/assistant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.42",
+        },
+        body: JSON.stringify({
+          message: "Give me a briefing",
+          context: {
+            city: "Delhi",
+            aqi: 90,
+            aqiCategory: "Moderate",
+            pm25: null,
+            sensitivity: "general",
+            routine: "commute",
+          },
+        }),
+      });
+
+    let lastStatus = 0;
+    for (let index = 0; index < 13; index += 1) {
+      lastStatus = (await POST(makeRequest())).status;
+    }
+    expect(lastStatus).toBe(429);
+  });
+
   it("rejects invalid request bodies", async () => {
     const response = await POST(
       new Request("http://localhost/api/assistant", {

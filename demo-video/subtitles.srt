@@ -1,0 +1,169 @@
+1
+00:00:00,000 --> 00:00:04,460
+Winter smog and urban pollution make daily choices
+harder for families.
+
+2
+00:00:04,520 --> 00:00:08,571
+Dashboards show numbers, but often not what to do
+next.
+
+3
+00:00:08,631 --> 00:00:12,829
+AIRWISE AI connects local air information with
+practical decisions.
+
+4
+00:00:12,889 --> 00:00:15,245
+Breathe smarter, live better.
+
+5
+00:00:15,565 --> 00:00:22,638
+In New Delhi, see a modeled U.S. AQI, available
+pollutants, and an interactive 24-hour forecast.
+
+6
+00:00:22,698 --> 00:00:25,936
+Search a supported city and explore the trend.
+
+7
+00:00:25,996 --> 00:00:32,581
+Source time and timezone keep Open-Meteo estimates
+in context; these are not readings from a local
+sensor.
+
+8
+00:00:32,901 --> 00:00:37,787
+The Smart Day Planner compares forecast hours with
+an activity and preferred time.
+
+9
+00:00:37,847 --> 00:00:45,488
+Change your routine, sensitivity, or household
+preset, then inspect Plans A, B, and C with their
+rationale.
+
+10
+00:00:45,548 --> 00:00:51,238
+It helps families plan outdoor time and daily
+travel, without promising that any hour is safe.
+
+11
+00:00:51,558 --> 00:00:58,922
+Ask Airwise accepts a question with city and family
+context, then uses a server-side Gemini endpoint
+when configured.
+
+12
+00:00:58,982 --> 00:01:06,344
+In this isolated recording, the credential is
+deliberately absent; the app reports that clearly
+instead of inventing a response.
+
+13
+00:01:06,404 --> 00:01:10,778
+A live provider call may consume paid quota, so none
+was sent.
+
+14
+00:01:11,098 --> 00:01:17,479
+The Indoor Air Advisor offers room-specific source-
+control, ventilation, and filtration suggestions.
+
+15
+00:01:17,539 --> 00:01:22,643
+Its calculator estimates purifier airflow from room
+size and target air changes.
+
+16
+00:01:22,703 --> 00:01:26,366
+This is engineering guidance, not an indoor
+measurement.
+
+17
+00:01:26,686 --> 00:01:31,811
+Compare car, bus, metro, cycling, or walking for a
+chosen trip.
+
+18
+00:01:31,871 --> 00:01:35,607
+The chart updates using passenger-kilometre
+estimates.
+
+19
+00:01:35,667 --> 00:01:42,875
+Carbon dioxide equivalent emissions are estimates,
+not measured pollution, local AQI, or personal
+exposure.
+
+20
+00:01:43,195 --> 00:01:51,035
+Complete an action to update the Impact Passport,
+then share a community advisory with its source time
+and non-official-alert notice.
+
+21
+00:01:51,095 --> 00:01:57,612
+Progress reflects saved actions and trips, with
+emissions differences estimated against a car
+baseline.
+
+22
+00:01:57,672 --> 00:02:01,375
+Supabase sync is optional; this demo runs locally.
+
+23
+00:02:01,695 --> 00:02:10,546
+The stack combines Next.js, TypeScript, Tailwind
+CSS, Open-Meteo, Gemini, Supabase, and Recharts.
+
+24
+00:02:10,606 --> 00:02:18,506
+The latest audit reports 68 tests across 11 files,
+with lint, TypeScript, and production-build checks
+passing.
+
+25
+00:02:18,566 --> 00:02:26,207
+Six review areas: code quality, security,
+efficiency, testing, accessibility, and problem
+alignment.
+
+26
+00:02:26,267 --> 00:02:29,671
+Full WCAG compliance is not claimed.
+
+27
+00:02:29,991 --> 00:02:33,430
+AIRWISE AI is not just another air-quality
+dashboard.
+
+28
+00:02:33,490 --> 00:02:40,133
+It transforms environmental awareness into
+personalized, explainable, and sustainable everyday
+action.
+
+29
+00:02:40,193 --> 00:02:41,417
+Know your air.
+
+30
+00:02:41,477 --> 00:02:43,363
+Improve your choices.
+
+31
+00:02:43,423 --> 00:02:45,310
+Build a cleaner tomorrow.
+
+32
+00:02:45,370 --> 00:02:46,990
+Breathe smarter.
+
+33
+00:02:47,050 --> 00:02:48,412
+Live better.
+
+34
+00:02:48,472 --> 00:02:51,248
+Built for PromptWars Challenge 6.

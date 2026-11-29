@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated audit and test artifacts
+.lighthouse-desktop.json
+test-results/
+.vscode/
